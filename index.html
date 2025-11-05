@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Notas Premium</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #2563eb;
+            --secondary-blue: #3b82f6;
+            --light-blue: #60a5fa;
+            --dark-blue: #1e40af;
+            --accent-blue: #0ea5e9;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --white: #ffffff;
+            --light-gray: #f8fafc;
+            --gray: #64748b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #2563eb 75%, #0ea5e9 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Formas de fondo animadas */
+        .bg-shape {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .shape-1 {
+            width: 300px;
+            height: 300px;
+            background: var(--white);
+            top: -100px;
+            left: -100px;
+            animation-delay: 0s;
+        }
+
+        .shape-2 {
+            width: 200px;
+            height: 200px;
+            background: var(--light-blue);
+            bottom: -50px;
+            right: -50px;
+            animation-delay: 2s;
+        }
+
+        .shape-3 {
+            width: 150px;
+            height: 150px;
+            background: var(--white);
+            top: 50%;
+            right: 10%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-20px) rotate(5deg); }
+            50% { transform: translateY(10px) rotate(-5deg); }
+            75% { transform: translateY(-15px) rotate(3deg); }
+        }
+
+        /* Container principal */
+        .calculator-container {
+            background: var(--white);
+            border-radius: 30px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+            z-index: 10;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Header */
+        .calculator-header {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--accent-blue) 100%);
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calculator-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .header-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            backdrop-filter: blur(10px);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            animation: bounce 1s ease-in-out 0.5s both;
+        }
+
+        @keyframes bounce {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .header-icon i {
+            font-size: 2.5rem;
+            color: var(--white);
+        }
+
+        .calculator-header h1 {
+            color: var(--white);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .calculator-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Content Area */
+        .calculator-content {
+            padding: 40px;
+        }
+
+        /* Grid de notas */
+        .grades-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        /* Input de nota individual */
+        .grade-input-group {
+            position: relative;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .grade-input-group:nth-child(1) { animation-delay: 0.1s; }
+        .grade-input-group:nth-child(2) { animation-delay: 0.2s; }
+        .grade-input-group:nth-child(3) { animation-delay: 0.3s; }
+        .grade-input-group:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .grade-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--dark-blue);
+            font-size: 1rem;
+        }
+
+        .grade-number {
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-blue));
+            color: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--light-blue);
+            font-size: 1.2rem;
+        }
+
+        .grade-input {
+            width: 100%;
+            padding: 15px 15px 15px 50px;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--dark-blue);
+            transition: all 0.3s ease;
+            background: var(--light-gray);
+        }
+
+        .grade-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            background: var(--white);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .grade-input::placeholder {
+            color: #cbd5e1;
+        }
+
+        /* Indicador de validación */
+        .validation-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .grade-input.valid + .validation-icon {
+            opacity: 1;
+            color: var(--success);
+        }
+
+        .grade-input.invalid + .validation-icon {
+            opacity: 1;
+            color: var(--danger);
+        }
+
+        /* Botones de acción */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            animation: fadeIn 0.5s ease-out 0.5s both;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 18px 30px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-blue));
+            color: var(--white);
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-calculate:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-reset {
+            background: var(--light-gray);
+            color: var(--gray);
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-reset:hover {
+            background: var(--white);
+            border-color: var(--primary-blue);
+            color: var(--primary-blue);
+        }
+
+        /* Área de resultados */
+        .results-area {
+            margin-top: 40px;
+            padding: 30px;
+            border-radius: 20px;
+            background: var(--light-gray);
+            display: none;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .results-area.show {
+            display: block;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .results-header h3 {
+            color: var(--dark-blue);
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        /* Estadísticas */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 10px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-blue));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 1.3rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark-blue);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Resultado final */
+        .final-result {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .final-result::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+        }
+
+        .final-result.approved::before {
+            background: linear-gradient(90deg, var(--success), #34d399);
+        }
+
+        .final-result.failed::before {
+            background: linear-gradient(90deg, var(--danger), #f87171);
+        }
+
+        .result-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            animation: scaleIn 0.5s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+
+        .final-result.approved .result-icon {
+            background: linear-gradient(135deg, var(--success), #34d399);
+            color: var(--white);
+        }
+
+        .final-result.failed .result-icon {
+            background: linear-gradient(135deg, var(--danger), #f87171);
+            color: var(--white);
+        }
+
+        .average-display {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .final-result.approved .average-display {
+            color: var(--success);
+        }
+
+        .final-result.failed .average-display {
+            color: var(--danger);
+        }
+
+        .status-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .final-result.approved .status-text {
+            color: var(--success);
+        }
+
+        .final-result.failed .status-text {
+            color: var(--danger);
+        }
+
+        .status-message {
+            margin-top: 15px;
+            color: var(--gray);
+            font-size: 1rem;
+        }
+
+        /* Barra de progreso */
+        .progress-bar-container {
+            margin-top: 20px;
+            background: var(--light-gray);
+            border-radius: 10px;
+            height: 15px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shine 2s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .calculator-container {
+                margin: 10px;
+            }
+
+            .calculator-header {
+                padding: 30px 20px;
+            }
+
+            .calculator-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .calculator-content {
+                padding: 30px 20px;
+            }
+
+            .grades-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .average-display {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .calculator-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .calculator-header p {
+                font-size: 0.95rem;
+            }
+
+            .grade-input {
+                padding: 12px 12px 12px 45px;
+                font-size: 1rem;
+            }
+
+            .btn {
+                padding: 15px 20px;
+                font-size: 1rem;
+            }
+
+            .average-display {
+                font-size: 2rem;
+            }
+
+            .status-text {
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Animación de confetti para aprobado */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: var(--success);
+            position: absolute;
+            animation: confetti-fall 3s linear;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Formas de fondo -->
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+    <div class="bg-shape shape-3"></div>
+
+    <!-- Calculadora -->
+    <div class="calculator-container">
+        <!-- Header -->
+        <div class="calculator-header">
+            <div class="header-icon">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <h1>Calculadora de Notas</h1>
+            <p>Calcula tu promedio académico del bimestre</p>
+        </div>
+
+        <!-- Content -->
+        <div class="calculator-content">
+            <!-- Grid de notas -->
+            <div class="grades-grid">
+                <!-- Nota 1 -->
+                <div class="grade-input-group">
+                    <label class="grade-label">
+                        <span class="grade-number">1</span>
+                        Primera Nota
+                    </label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-pencil-alt input-icon"></i>
+                        <input type="number" 
+                               class="grade-input" 
+                               id="nota1" 
+                               min="0" 
+                               max="20" 
+                               step="0.5"
+                               placeholder="0 - 20">
+                        <i class="fas fa-check-circle validation-icon"></i>
+                    </div>
+                </div>
+
+                <!-- Nota 2 -->
+                <div class="grade-input-group">
+                    <label class="grade-label">
+                        <span class="grade-number">2</span>
+                        Segunda Nota
+                    </label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-pencil-alt input-icon"></i>
+                        <input type="number" 
+                               class="grade-input" 
+                               id="nota2" 
+                               min="0" 
+                               max="20" 
+                               step="0.5"
+                               placeholder="0 - 20">
+                        <i class="fas fa-check-circle validation-icon"></i>
+                    </div>
+                </div>
+
+                <!-- Nota 3 -->
+                <div class="grade-input-group">
+                    <label class="grade-label">
+                        <span class="grade-number">3</span>
+                        Tercera Nota
+                    </label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-pencil-alt input-icon"></i>
+                        <input type="number" 
+                               class="grade-input" 
+                               id="nota3" 
+                               min="0" 
+                               max="20" 
+                               step="0.5"
+                               placeholder="0 - 20">
+                        <i class="fas fa-check-circle validation-icon"></i>
+                    </div>
+                </div>
+
+                <!-- Nota 4 -->
+                <div class="grade-input-group">
+                    <label class="grade-label">
+                        <span class="grade-number">4</span>
+                        Cuarta Nota
+                    </label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-pencil-alt input-icon"></i>
+                        <input type="number" 
+                               class="grade-input" 
+                               id="nota4" 
+                               min="0" 
+                               max="20" 
+                               step="0.5"
+                               placeholder="0 - 20">
+                        <i class="fas fa-check-circle validation-icon"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="action-buttons">
+                <button class="btn btn-calculate" onclick="calcularPromedio()">
+                    <i class="fas fa-calculator"></i>
+                    Calcular Promedio
+                </button>
+                <button class="btn btn-reset" onclick="resetearCalculadora()">
+                    <i class="fas fa-redo"></i>
+                    Limpiar
+                </button>
+            </div>
+
+            <!-- Área de resultados -->
+            <div class="results-area" id="resultsArea">
+                <div class="results-header">
+                    <h3><i class="fas fa-chart-line"></i> Resultados del Análisis</h3>
+                </div>
+
+                <!-- Estadísticas -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                        <div class="stat-value" id="maxGrade">--</div>
+                        <div class="stat-label">Nota Máxima</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                        <div class="stat-value" id="minGrade">--</div>
+                        <div class="stat-label">Nota Mínima</div>
+                    </div>
+                </div>
+
+                <!-- Resultado final -->
+                <div class="final-result" id="finalResult">
+                    <div class="result-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="average-display" id="averageDisplay">0.00</div>
+                    <div class="status-text" id="statusText">PROMEDIO</div>
+                    <div class="status-message" id="statusMessage"></div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        const inputs = document.querySelectorAll('.grade-input');
+        
+        // Validación en tiempo real
+        inputs.forEach(input => {
+            input.addEventListener('input', function() {
+                validateInput(this);
+            });
+
+            // Efecto de focus
+            input.addEventListener('focus', function() {
+                this.parentElement.parentElement.style.transform = 'scale(1.02)';
+            });
+
+            input.addEventListener('blur', function() {
+                this.parentElement.parentElement.style.transform = 'scale(1)';
+            });
+        });
+
+        /**
+         * Valida un input individual
+         */
+        function validateInput(input) {
+            const value = parseFloat(input.value);
+            
+            if (isNaN(value) || value === '') {
+                input.classList.remove('valid', 'invalid');
+                return;
+            }
+            
+            if (value >= 0 && value <= 20) {
+                input.classList.remove('invalid');
+                input.classList.add('valid');
+            } else {
+                input.classList.remove('valid');
+                input.classList.add('invalid');
+            }
+        }
+
+        /**
+         * Función principal: Calcular Promedio
+         */
+        function calcularPromedio() {
+            // Obtener valores
+            const nota1 = parseFloat(document.getElementById('nota1').value);
+            const nota2 = parseFloat(document.getElementById('nota2').value);
+            const nota3 = parseFloat(document.getElementById('nota3').value);
+            const nota4 = parseFloat(document.getElementById('nota4').value);
+            
+            // Validar que todos los campos estén llenos
+            if (isNaN(nota1) || isNaN(nota2) || isNaN(nota3) || isNaN(nota4)) {
+                mostrarAlerta('Por favor, ingresa todas las notas', 'warning');
+                return;
+            }
+            
+            // Validar rango de notas
+            if (nota1 < 0 || nota1 > 20 || nota2 < 0 || nota2 > 20 || 
+                nota3 < 0 || nota3 > 20 || nota4 < 0 || nota4 > 20) {
+                mostrarAlerta('Las notas deben estar entre 0 y 20', 'error');
+                return;
+            }
+            
+            // Calcular estadísticas
+            const notas = [nota1, nota2, nota3, nota4];
+            const promedio = notas.reduce((a, b) => a + b, 0) / 4;
+            const notaMaxima = Math.max(...notas);
+            const notaMinima = Math.min(...notas);
+            
+            // Mostrar resultados
+            mostrarResultados(promedio, notaMaxima, notaMinima);
+        }
+
+        /**
+         * Muestra los resultados con animaciones
+         */
+        function mostrarResultados(promedio, max, min) {
+            const resultsArea = document.getElementById('resultsArea');
+            const finalResult = document.getElementById('finalResult');
+            const averageDisplay = document.getElementById('averageDisplay');
+            const statusText = document.getElementById('statusText');
+            const statusMessage = document.getElementById('statusMessage');
+            const progressBar = document.getElementById('progressBar');
+            const maxGrade = document.getElementById('maxGrade');
+            const minGrade = document.getElementById('minGrade');
+            
+            // Mostrar área de resultados
+            resultsArea.classList.add('show');
+            
+            // Scroll suave hacia resultados
+            setTimeout(() => {
+                resultsArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+            
+            // Actualizar estadísticas
+            maxGrade.textContent = max.toFixed(2);
+            minGrade.textContent = min.toFixed(2);
+            
+            // Determinar estado
+            const aprobado = promedio >= 13;
+            
+            // Configurar resultado final
+            if (aprobado) {
+                finalResult.classList.remove('failed');
+                finalResult.classList.add('approved');
+                statusText.textContent = '✓ APROBADO';
+                statusMessage.textContent = '¡Felicitaciones! Has superado el curso exitosamente.';
+                
+                // Animación de confetti
+                crearConfetti();
+            } else {
+                finalResult.classList.remove('approved');
+                finalResult.classList.add('failed');
+                statusText.textContent = '✗ DESAPROBADO';
+                statusMessage.textContent = 'Necesitas mejorar tus calificaciones para aprobar.';
+            }
+            
+            // Animar promedio
+            animarNumero(averageDisplay, 0, promedio, 1000);
+            
+            // Barra de progreso
+            const porcentaje = (promedio / 20) * 100;
+            progressBar.style.width = porcentaje + '%';
+            progressBar.style.background = aprobado 
+                ? 'linear-gradient(90deg, #10b981, #34d399)'
+                : 'linear-gradient(90deg, #ef4444, #f87171)';
+        }
+
+        /**
+         * Anima un número desde start hasta end
+         */
+        function animarNumero(element, start, end, duration) {
+            const range = end - start;
+            const increment = range / (duration / 16);
+            let current = start;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
+                    current = end;
+                    clearInterval(timer);
+                }
+                element.textContent = current.toFixed(2);
+            }, 16);
+        }
+
+        /**
+         * Crea efecto de confetti
+         */
+        function crearConfetti() {
+            const colors = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6'];
+            const container = document.querySelector('.calculator-container');
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    confetti.style.animationDuration = Math.random() * 2 + 2 + 's';
+                    container.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 30);
+            }
+        }
+
+        /**
+         * Muestra alertas personalizadas
+         */
+        function mostrarAlerta(mensaje, tipo) {
+            // Crear elemento de alerta
+            const alerta = document.createElement('div');
+            alerta.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 20px 30px;
+                background: white;
+                border-radius: 15px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+                z-index: 10000;
+                display: flex;
+                align-items: center;
+                gap: 15px;
+                animation: slideInRight 0.5s ease-out;
+                max-width: 400px;
+            `;
+            
+            const iconos = {
+                warning: '<i class="fas fa-exclamation-triangle" style="color: #f59e0b; font-size: 1.5rem;"></i>',
+                error: '<i class="fas fa-times-circle" style="color: #ef4444; font-size: 1.5rem;"></i>',
+                success: '<i class="fas fa-check-circle" style="color: #10b981; font-size: 1.5rem;"></i>'
+            };
+            
+            alerta.innerHTML = `
+                ${iconos[tipo]}
+                <div>
+                    <div style="font-weight: 700; color: #2c3e50; margin-bottom: 5px;">
+                        ${tipo === 'warning' ? 'Advertencia' : tipo === 'error' ? 'Error' : 'Éxito'}
+                    </div>
+                    <div style="color: #64748b;">${mensaje}</div>
+                </div>
+            `;
+            
+            document.body.appendChild(alerta);
+            
+            // Remover después de 3 segundos
+            setTimeout(() => {
+                alerta.style.animation = 'slideOutRight 0.5s ease-out';
+                setTimeout(() => alerta.remove(), 500);
+            }, 3000);
+        }
+
+        /**
+         * Resetea la calculadora
+         */
+        function resetearCalculadora() {
+            // Limpiar inputs
+            inputs.forEach(input => {
+                input.value = '';
+                input.classList.remove('valid', 'invalid');
+            });
+            
+            // Ocultar resultados con animación
+            const resultsArea = document.getElementById('resultsArea');
+            resultsArea.style.animation = 'slideUp 0.5s ease-out';
+            
+            setTimeout(() => {
+                resultsArea.classList.remove('show');
+                resultsArea.style.animation = 'slideDown 0.5s ease-out';
+            }, 500);
+            
+            // Focus en primer input
+            document.getElementById('nota1').focus();
+            
+            // Mostrar mensaje de confirmación
+            mostrarAlerta('Calculadora reiniciada', 'success');
+        }
+
+        // Agregar estilos de animación para alertas
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOutRight {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+            }
+            
+            @keyframes slideUp {
+                from {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+                to {
+                    opacity: 0;
+                    transform: translateY(-20px);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Permitir calcular con Enter
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calcularPromedio();
+            }
+        });
+
+        // Validar que solo se ingresen números
+        inputs.forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                const char = String.fromCharCode(e.which);
+                if (!/[0-9.]/.test(char) && e.which !== 8) {
+                    e.preventDefault();
+                }
+            });
+        });
+
+        // Efecto de loading en el botón de calcular
+        const btnCalcular = document.querySelector('.btn-calculate');
+        const btnCalcularOriginal = btnCalcular.innerHTML;
+        
+        btnCalcular.addEventListener('click', function() {
+            // Simular loading
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Calculando...';
+            this.disabled = true;
+            
+            setTimeout(() => {
+                this.innerHTML = btnCalcularOriginal;
+                this.disabled = false;
+            }, 1000);
+        });
+
+        // Auto-guardar en localStorage
+        inputs.forEach(input => {
+            // Cargar valores guardados
+            const savedValue = localStorage.getItem(input.id);
+            if (savedValue) {
+                input.value = savedValue;
+                validateInput(input);
+            }
+            
+            // Guardar cambios
+            input.addEventListener('input', function() {
+                localStorage.setItem(this.id, this.value);
+            });
+        });
+
+        // Agregar tooltip informativo
+        const tooltipHTML = `
+            <div style="
+                position: fixed;
+                bottom: 20px;
+                left: 20px;
+                background: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+                max-width: 250px;
+                z-index: 9999;
+                display: none;
+                animation: fadeIn 0.5s ease-out;
+            " id="infoTooltip">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                    <i class="fas fa-info-circle" style="color: #3b82f6; font-size: 1.3rem;"></i>
+                    <strong style="color: #2c3e50;">Información</strong>
+                </div>
+                <ul style="color: #64748b; font-size: 0.9rem; margin: 0; padding-left: 20px;">
+                    <li>Nota mínima aprobatoria: 13</li>
+                    <li>Escala de notas: 0 - 20</li>
+                    <li>Tus datos se guardan automáticamente</li>
+                </ul>
+            </div>
+        `;
+        document.body.insertAdjacentHTML('beforeend', tooltipHTML);
+
+        // Mostrar tooltip después de 2 segundos
+        setTimeout(() => {
+            document.getElementById('infoTooltip').style.display = 'block';
+            
+            // Ocultar después de 8 segundos
+            setTimeout(() => {
+                const tooltip = document.getElementById('infoTooltip');
+                tooltip.style.animation = 'fadeOut 0.5s ease-out';
+                setTimeout(() => tooltip.style.display = 'none', 500);
+            }, 8000);
+        }, 2000);
+
+        // Agregar animación fadeOut
+        const fadeOutStyle = document.createElement('style');
+        fadeOutStyle.textContent = `
+            @keyframes fadeOut {
+                from { opacity: 1; }
+                to { opacity: 0; }
+            }
+        `;
+        document.head.appendChild(fadeOutStyle);
+
+        // Efecto de partículas en el fondo
+        function createBackgroundParticles() {
+            const particlesHTML = [];
+            for (let i = 0; i < 20; i++) {
+                const size = Math.random() * 4 + 2;
+                const left = Math.random() * 100;
+                const delay = Math.random() * 5;
+                const duration = Math.random() * 10 + 10;
+                
+                particlesHTML.push(`
+                    <div style="
+                        position: absolute;
+                        width: ${size}px;
+                        height: ${size}px;
+                        background: rgba(255, 255, 255, 0.5);
+                        border-radius: 50%;
+                        left: ${left}%;
+                        bottom: -20px;
+                        animation: floatUp ${duration}s ${delay}s infinite;
+                        pointer-events: none;
+                    "></div>
+                `);
+            }
+            
+            const particlesContainer = document.createElement('div');
+            particlesContainer.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; z-index: 1;';
+            particlesContainer.innerHTML = particlesHTML.join('');
+            document.body.insertBefore(particlesContainer, document.body.firstChild);
+        }
+
+        // Agregar animación de partículas flotantes
+        const particleStyle = document.createElement('style');
+        particleStyle.textContent = `
+            @keyframes floatUp {
+                to {
+                    transform: translateY(-100vh) rotate(360deg);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(particleStyle);
+
+        // Inicializar partículas
+        createBackgroundParticles();
+
+        console.log('%c🎓 Calculadora de Notas Premium v2.0 🎓', 'color: #3b82f6; font-size: 20px; font-weight: bold;');
+        console.log('%cDesarrollado con ❤️ usando HTML5, CSS3 y JavaScript', 'color: #64748b; font-size: 12px;');
+    </script>
+</body>
+</html>
